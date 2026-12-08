@@ -168,6 +168,8 @@ A kept variable requires the user's consent, because it may carry a secret from 
 
 > **Known limitation.** The `secret_like` test matches substrings, so names such as `AUTHOR` or `KEYBOARD_LAYOUT` are refused. The reserved list names the `ELECTRON_` prefix, which belongs to one runtime, and only three proxy variables (`ALL_PROXY`, for example, is not reserved).
 
+> **Known limitation.** `envNameRefusal` lists the names it refuses, not the names it accepts, so it is not a security boundary. A secret kept under a name the test does not match passes (`DATABASE_URL`, for example), and so do variables that steer other programs (`PATH`, `PYTHONPATH`, `GIT_SSH_COMMAND`, `BASH_ENV`). What the protocol provides is consent: a block that declares `env` needs the user's consent (`needsConsent`), and a host is expected to show every declared name.
+
 ## Computed level
 
 The level is computed, never declared. `PERMISSION_LEVELS` is `['isolated', 'files', 'unsandboxed']` (type `PermissionLevel`). `permissionLevelOf(permissions)` returns:

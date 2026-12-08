@@ -83,6 +83,13 @@ The schema refuses, at validation time:
 - an environment variable whose name suggests a secret: any name containing `KEY`, `TOKEN`,
   `SECRET`, `PASSWORD`, `PASSWD`, `CREDENTIAL` or `AUTH`, case-insensitively (`secret_like`).
 
+These two tests on environment variables refuse known names; they do not define the names that
+are safe. A secret kept under another name (`DATABASE_URL`, for example) and a variable that
+steers other programs (`PATH`, `PYTHONPATH`, `GIT_SSH_COMMAND`, `BASH_ENV`) both pass. The filter
+is not a security boundary: a block that declares `env` needs the user's consent, and a host is
+expected to show every declared name (see
+[permissions.md](permissions.md#environment-variables)).
+
 At launch, the connector reports what it observes about its own sandbox in the `initialize`
 result: `sandbox.permission` is whether the Node.js permission model is active, checked on every
 launch.

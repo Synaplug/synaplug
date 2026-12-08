@@ -46,6 +46,7 @@ A change to any of these points goes through the [proposal process](../proposals
 - **Unspecified.** How a host resolves an executable name (search path, file extension). See [permissions.md](permissions.md#host-enforcement-informative-1).
 - **Known limitation.** `.` and `..` are accepted as executable names, and the process list is not enforced program by program. See [permissions.md](permissions.md#host-enforcement-informative-1).
 - **Known limitation.** The `secret_like` filter matches substrings (it refuses `AUTHOR` and `KEYBOARD_LAYOUT`), the reserved list names the runtime-specific `ELECTRON_` prefix, and only three proxy variables are reserved (`ALL_PROXY` is not). See [permissions.md](permissions.md#environment-variables).
+- **Known limitation.** `envNameRefusal` refuses known names and does not define the safe ones: a secret under another name (`DATABASE_URL`) and a variable that steers other programs (`PATH`, `PYTHONPATH`, `GIT_SSH_COMMAND`, `BASH_ENV`) pass. It is not a security boundary; the protection is the user's consent. See [permissions.md](permissions.md#environment-variables).
 - **Known limitation.** Consent compares paths as exact strings, with no normalization and no containment: a grant for `~/a` covers neither `~/a/b` nor `~/a/`. See [permissions.md](permissions.md#coverage).
 - **Unspecified.** How a host presents a consent request, where it stores the granted scope, whether a consent is kept per connector or per version, and how a user withdraws it. See [permissions.md](permissions.md#coverage).
 
