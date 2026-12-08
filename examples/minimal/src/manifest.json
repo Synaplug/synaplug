@@ -1,0 +1,23 @@
+{
+  "format": "synaplug/1",
+  "id": "acme.echo",
+  "version": "0.1.0",
+  "publisher": { "id": "acme", "name": "Acme" },
+  "name": { "en": "Echo (example)" },
+  "description": { "en": "A made-up model that answers with the user's own text." },
+  "protocol": "^1.1.0",
+  "entry": { "runtime": "node", "main": "dist/connector.js" },
+  "capabilities": [{ "family": "ai.chat", "version": 1 }],
+  "connection": {
+    "multiple": true,
+    "fields": [{ "id": "apiKey", "type": "secret", "required": true, "label": { "en": "API key" } }]
+  },
+  "permissions": { "network": [], "oauth": false, "storage": false },
+  "files": [
+    {
+      "path": "dist/connector.js",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "size": 0
+    }
+  ]
+}

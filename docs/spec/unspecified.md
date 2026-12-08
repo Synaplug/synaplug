@@ -1,0 +1,236 @@
+# Unspecified points and known limitations
+
+This page collects, by topic, every point that protocol 1.1 leaves unspecified and every known limitation of its schemas and reference implementation. Each item links to the section where the point is detailed; when several pages discuss it, every one is linked. The boxes on those pages are the reference: this page only summarizes them.
+
+The two kinds of points are defined in the [conventions of this specification](overview.md#conventions-of-this-specification):
+
+- **Unspecified.** The code does not define the point. An implementation cannot rely on any particular behavior there.
+- **Known limitation.** The schemas or the reference implementation fix a behavior today, but that behavior is debatable. It is part of protocol 1.1 as frozen.
+
+A change to any of these points goes through the [proposal process](../proposals/README.md).
+
+## Packages, signatures and keys
+
+- **Unspecified.** The container format of a `.synaplug` package (archive type, layout, name and place of the manifest), its signature, how a host checks the content against `files[].sha256` and `files[].size`, and whether a package may contain files that `files` does not list. See [overview.md](overview.md#the-package-and-its-manifest), [manifest.md](manifest.md#entry-point-and-files), [security.md](security.md#signed-feeds-and-key-continuity).
+- **Unspecified.** Which key is "the official key" and who holds it, how a host checks that a connector of the reserved publisher `synaplug` is signed with it, what it does with a reserved id on an unsigned package, whether a host may configure the reserved publisher, and whether a catalog may list connectors of other publishers. See [manifest.md](manifest.md#identifier-and-publisher), [feed.md](feed.md#73-reserved-publisher).
+- **Unspecified.** The encoding of a `.sig` file (raw 64 bytes, base64 or another form), and the size limit of a `.sig` file. See [feed.md](feed.md#3-signature), [feed.md](feed.md#2-constants), [security.md](security.md#signed-feeds-and-key-continuity).
+- **Unspecified.** How a host obtains the address and the public key of its own catalog, how that key is rotated, and the HTTP details of a download (redirects, caching, content type, retries). See [feed.md](feed.md#3-signature), [security.md](security.md#signed-feeds-and-key-continuity).
+
+## Manifest
+
+- **Known limitation.** Nothing checks that `publisher.id` equals the publisher part of `id` (`publisherOf(id)`), in a manifest or in a catalog entry: `"id": "acme.llm"` with `"publisher": { "id": "other" }` is accepted. See [overview.md](overview.md#the-package-and-its-manifest), [manifest.md](manifest.md#identifier-and-publisher), [feed.md](feed.md#42-connector-entry-catalogpluginschema-type-catalogplugin), [conformance.md](conformance.md#checklist-conformant-connector).
+- **Known limitation.** `publisherOf` applied to a string without a `.` returns the string without its last character (`publisherOf('acme')` is `'acm'`). See [manifest.md](manifest.md#identifier-and-publisher).
+- **Known limitation.** Versions accept leading zeros (`01.0.0`), and every comparison ignores the prerelease label: `1.0.0-beta` equals `1.0.0`, and `rangeCovers('^1.1.0', '1.1.0-rc.1')` is `true`. See [manifest.md](manifest.md#version), [feed.md](feed.md#45-versions-and-ranges).
+- **Unspecified.** Whether the keys of a localized text are language tags, which entry a host displays, and which entry it falls back to. See [manifest.md](manifest.md#localized-text).
+- **Known limitation.** A localized text may be empty (`{}`) or hold empty strings, so a manifest or a catalog entry can have no displayable name. See [manifest.md](manifest.md#localized-text), [feed.md](feed.md#42-connector-entry-catalogpluginschema-type-catalogplugin).
+- **Unspecified.** `entry.runtime` admits only `node`, but the Node.js version, the command line that starts the entry point and the transport are not defined by the manifest. See [manifest.md](manifest.md#entry-point-and-files), [transport.md](transport.md#one-process-per-connector).
+- **Known limitation.** Apart from `/`, `\`, the segment rules and NFC, any character is accepted in a relative path, including `:` (`C:/x.js`). See [manifest.md](manifest.md#entry-point-and-files).
+- **Unspecified.** How `ManifestProduct.id` and `ManifestProduct.api` relate to the `product` a host sends in `initialize`, and how a host chooses its id. A host id outside `^[a-z][a-z0-9-]{0,31}$` can never be listed in `products`. See [manifest.md](manifest.md#compatibility-protocol-and-products).
+- **Known limitation.** A `product.api` or `product.protocol` that does not match the manifest `version` pattern makes every range fail, so the manifest is refused as `api_not_covered` or `protocol_not_covered`; a prerelease suffix is accepted and ignored. See [manifest.md](manifest.md#compatibility-protocol-and-products).
+- **Known limitation.** A family declared twice is not refused, and appears twice in the families `readManifest` keeps. See [manifest.md](manifest.md#families-and-capabilities).
+- **Unspecified.** How a host treats one family declared at two versions, and features a family does not define (outside `design.mockup`, whose reader refuses them). In `ai.chat`, any feature other than `image-generation` and `image-edit` is accepted and has no meaning. See [manifest.md](manifest.md#families-and-capabilities), [overview.md](overview.md#families-and-capabilities).
+- **Unspecified.** The meaning of `connection.multiple`, the effect of `required`, the validation of `url` and `number` values, and whether a `default` applies to a `secret` field. See [manifest.md](manifest.md#connection-settings-and-secrets), [lifecycle.md](lifecycle.md#the-connection-view).
+- **Known limitation.** A connection field's `default` may have another type than the field, and two fields may share an `id`. See [manifest.md](manifest.md#connection-settings-and-secrets).
+- **Known limitation.** `manifestSchema` and `readManifest` accept an `updates` declaration that `readUpdateDeclaration` refuses: a plain `http` URL, a private address, or a declaration in a connector of the reserved publisher. See [manifest.md](manifest.md#update-declaration), [feed.md](feed.md#73-reserved-publisher), [security.md](security.md#signed-feeds-and-key-continuity).
+- **Unspecified.** Whether the texts of the issues returned by `readManifest` and `readCatalog` are stable, and their order beyond 20 issues. Only the form `<path>: <message>` is fixed. See [manifest.md](manifest.md#readmanifest), [feed.md](feed.md#51-readcatalog).
+
+## Permissions and confinement
+
+- **Known limitation.** Network permissions are shown to the user but not filtered in protocol 1, and never enter the consent scope. A connector that declares any process permission leaves the sandbox, because `--allow-child-process` allows every program. See [overview.md](overview.md#isolation-and-permissions), [permissions.md](permissions.md#network), [permissions.md](permissions.md#host-enforcement-informative-1), [security.md](security.md#process-confinement-and-declared-permissions).
+- **Known limitation.** The confinement is the Node.js permission model, and `sandbox.permission` in the `initialize` result describes that model only. The protocol defines no equivalent for another runtime. See [security.md](security.md#process-confinement-and-declared-permissions), [lifecycle.md](lifecycle.md#result).
+- **Unspecified.** What a host does when `sandbox.permission` is `false`, or differs from what it expected. See [lifecycle.md](lifecycle.md#result), [security.md](security.md#process-confinement-and-declared-permissions).
+- **Unspecified.** The syntax of a `network` entry (origin, host name, port, wildcard; any string of at most 256 characters is accepted, even an empty one), and how a host displays or matches `loopback`. See [permissions.md](permissions.md#network), [security.md](security.md#process-confinement-and-declared-permissions).
+- **Unspecified.** What a host does when `oauth` is `true`, where the connector's data folder is, and how the connector learns its location. See [permissions.md](permissions.md#oauth-and-storage).
+- **Unspecified.** How a host resolves `~/`, symbolic links and drive paths, which areas it refuses, and what it does with a path that does not exist. See [permissions.md](permissions.md#host-enforcement-informative).
+- **Known limitation.** A declared path may contain C1 control characters, spaces and empty segments, and keeps its trailing separator. See [permissions.md](permissions.md#host-enforcement-informative).
+- **Unspecified.** How a host resolves an executable name (search path, file extension). See [permissions.md](permissions.md#host-enforcement-informative-1).
+- **Known limitation.** `.` and `..` are accepted as executable names, and the process list is not enforced program by program. See [permissions.md](permissions.md#host-enforcement-informative-1).
+- **Known limitation.** The `secret_like` filter matches substrings (it refuses `AUTHOR` and `KEYBOARD_LAYOUT`), the reserved list names the runtime-specific `ELECTRON_` prefix, and only three proxy variables are reserved (`ALL_PROXY` is not). See [permissions.md](permissions.md#environment-variables).
+- **Known limitation.** Consent compares paths as exact strings, with no normalization and no containment: a grant for `~/a` covers neither `~/a/b` nor `~/a/`. See [permissions.md](permissions.md#coverage).
+- **Unspecified.** How a host presents a consent request, where it stores the granted scope, whether a consent is kept per connector or per version, and how a user withdraws it. See [permissions.md](permissions.md#coverage).
+
+## Transport
+
+- **Unspecified.** The channel (pipe, socket, IPC channel, message port) and the process model: which side starts the other, and how. See [transport.md](transport.md#what-the-package-defines), [overview.md](overview.md#the-life-of-a-session).
+- **Unspecified.** The encoding and the framing of messages (JSON text, newline-delimited JSON, `Content-Length` headers, a structured-clone serializer) and the character encoding of a text form. See [transport.md](transport.md#what-the-package-defines), [overview.md](overview.md#the-life-of-a-session).
+- **Unspecified.** How bytes travel on the wire. Image fields are `Uint8Array` values, which plain JSON cannot carry: a JSON-only transport cannot carry `ai.generateImage`, `ai.editImage` or the `design.mockup` methods that hold images, and the JSON Schema shows these fields as `{}`. See [overview.md](overview.md#the-life-of-a-session), [transport.md](transport.md#binary-values), [images.md](images.md#image-bytes), [conformance.md](conformance.md#what-the-json-schemas-do-not-check).
+- **Unspecified.** Whether messages arrive in the order they were sent. See [transport.md](transport.md#what-the-package-defines).
+- **Unspecified.** The Node.js versions a connector can rely on (the package itself declares `node >= 22`). See [transport.md](transport.md#one-process-per-connector).
+- **Unspecified.** A binding for other runtimes or other channels (standard input and output, sockets). See [transport.md](transport.md#channel-on-the-connector-side).
+- **Unspecified.** Whether other `SYNAPLUG_*` names are reserved, whether a host may add variables its launcher needs, and what a connector does when a variable is missing. See [transport.md](transport.md#environment-variables).
+- **Unspecified.** A size limit for one message, on any channel or on the IPC channel of the Node.js binding. See [transport.md](transport.md#what-the-package-defines), [transport.md](transport.md#structured-clone).
+
+## Session order, liveness and shutdown
+
+- **Unspecified.** Whether `initialize` comes first and only once, whether a request may be sent before its response, what either side does with messages received after `shutdown`, and whether and how fast the connector process must exit. See [overview.md](overview.md#the-life-of-a-session), [lifecycle.md](lifecycle.md#session-sequence), [transport.md](transport.md#handshake), [transport.md](transport.md#shutdown).
+- **Unspecified.** Time limits: none is defined for start-up, `initialize`, `$/ping`, `shutdown`, `ai.chat` or any other call, nor when a silent peer counts as gone. The reference peer has no timer; a deadline is the caller's `AbortSignal`. See [transport.md](transport.md#what-the-package-defines), [lifecycle.md](lifecycle.md#session-sequence), [ai-chat.md](ai-chat.md#other-failures-of-aichat), [conformance.md](conformance.md#behavior-around-the-schemas).
+- **Unspecified.** How often the host sends `$/ping`, after which delay it considers the connector unresponsive, and what it then does. See [lifecycle.md](lifecycle.md#ping).
+- **Unspecified.** What a connector does on `shutdown` (finish or abort the requests in progress, exit), what the host does when it gets no answer or the process does not exit, and the meaning of exit codes other than 0 and 70. See [lifecycle.md](lifecycle.md#shutdown), [transport.md](transport.md#shutdown), [minimal-connector.md](../guides/minimal-connector.md#4-ping-and-shutdown).
+- **Known limitation.** The JSON Schema of the `params` of `$/ping` and `shutdown` is `{}`, which accepts anything, while the reference peer answers `"params": {}` or `"params": null` with `INVALID_PARAMS`. See [lifecycle.md](lifecycle.md#ping).
+- **Unspecified.** What a receiver does after a protocol error, and what a host does with a faulty connector (stop it, restart it, report it). See [lifecycle.md](lifecycle.md#validation-and-errors-common-to-every-request), [reference-peer.md](reference-peer.md#protocol-errors).
+
+## Version and family negotiation
+
+- **Unspecified.** No negotiation algorithm is written: what a connector does when `protocolVersion` is absent, lower or newer than its own version, whether a host may send 1.1 requests to a connector whose manifest has no `protocol` range, and how either side reacts to a mismatch. See [overview.md](overview.md#the-life-of-a-session), [lifecycle.md](lifecycle.md#version-negotiation), [versioning.md](versioning.md#announcing-versions-at-initialize).
+- **Unspecified.** The `initialize` result carries no protocol version: the host learns the connector's version only from the manifest's `protocol` range. See [versioning.md](versioning.md#announcing-versions-at-initialize).
+- **Unspecified.** Which families the host lists in `initialize` (names only), which ones the connector returns (name and version pairs), and what the host does when a family it expects is missing or has another version. The guides make one choice each. See [lifecycle.md](lifecycle.md#families), [versioning.md](versioning.md#announcing-versions-at-initialize), [minimal-connector.md](../guides/minimal-connector.md#3-initialize), [minimal-host.md](../guides/minimal-host.md#5-open-the-session).
+- **Unspecified.** The format of `locale` (no BCP 47 check), of `product.api` and `product.version` (no semver check), and the content and purpose of the `settings` record of `initialize`. See [lifecycle.md](lifecycle.md#params), [overview.md](overview.md#the-life-of-a-session).
+- **Unspecified.** The format of `sdkVersion`, including for a connector written without an SDK. See [lifecycle.md](lifecycle.md#result), [minimal-connector.md](../guides/minimal-connector.md#3-initialize).
+- **Unspecified.** When a family version is bumped, and how a host would serve two versions of one family (`ManifestProduct.families` holds one version per name). See [versioning.md](versioning.md#family-versions).
+
+## JSON-RPC envelope, identifiers and errors
+
+- **Known limitation.** The `id` of `$/cancelRequest`, `$/progress` and `ai.delta` accepts the empty string, while a request id (`rpcIdSchema`) has 1 to 64 characters: such a notification refers to no request. See [json-rpc.md](json-rpc.md#identifiers), [lifecycle.md](lifecycle.md#cancelrequest), [ai-chat.md](ai-chat.md#params-deltaparamsschema-type-deltaparams), [limits.md](limits.md#behavior-at-a-bound).
+- **Unspecified.** Whether a request id may be reused, and whether ids must be unique among the requests in flight. See [json-rpc.md](json-rpc.md#identifiers).
+- **Unspecified.** The text of `error.message` is not normative: only `code`, and the `data` of a `PROVIDER_ERROR`, carry meaning. See [json-rpc.md](json-rpc.md#error-object), [conformance.md](conformance.md#behavior-around-the-schemas).
+- **Unspecified.** The shape of `data` for every code other than `PROVIDER_ERROR`, `HOST_REFUSED` included. See [json-rpc.md](json-rpc.md#error-codes), [host-services.md](host-services.md#errors).
+- **Unspecified.** Whether a receiver must validate the `data` of a `PROVIDER_ERROR` against `providerErrorDataSchema`, and what it does when `data` is absent or invalid. See [json-rpc.md](json-rpc.md#provider-error-data), [ai-chat.md](ai-chat.md#provider_error).
+- **Known limitation.** The reference peer does not validate the `data` of a received failure, and the `headers` of `ProviderErrorData` have no bound on their number of entries. See [ai-chat.md](ai-chat.md#provider_error).
+- **Unspecified.** Whether a peer answers an invalid message with `PARSE_ERROR` or `INVALID_REQUEST` and `"id": null`, as JSON-RPC 2.0 asks. The reference peer sends nothing and reports a protocol error. See [json-rpc.md](json-rpc.md#batches).
+- **Known limitation.** A notification the receiver does not accept is a protocol error, not ignored. The compatibility rule therefore holds for new requests only: adding a notification would break an older peer. See [overview.md](overview.md#versions-and-compatibility), [json-rpc.md](json-rpc.md#compatibility), [lifecycle.md](lifecycle.md#validation-and-errors-common-to-every-request), [reference-peer.md](reference-peer.md#known-limitations).
+- **Known limitation.** A received result that fails its schema rejects the local call with `INVALID_REQUEST` (-32600), a code JSON-RPC 2.0 reserves for an invalid request object. See [lifecycle.md](lifecycle.md#validation-and-errors-common-to-every-request), [reference-peer.md](reference-peer.md#known-limitations), [ai-chat.md](ai-chat.md#other-failures-of-aichat).
+- **Known limitation.** An `RpcCallError` thrown by a handler is relayed without cutting its message. Beyond 4,096 characters the failure response is invalid: the receiver reports `invalid JSON-RPC message`, and its call stays pending until it is aborted or the peer is closed. See [lifecycle.md](lifecycle.md#validation-and-errors-common-to-every-request), [reference-peer.md](reference-peer.md#known-limitations), [ai-chat.md](ai-chat.md#other-failures-of-aichat), [limits.md](limits.md#behavior-at-a-bound).
+- **Known limitation.** Message objects are not strict: an unknown field is dropped silently, so a misspelled optional field is lost without an error. See [security.md](security.md#strict-message-validation).
+
+## Cancellation, progress and streaming
+
+- **Known limitation.** `$/cancelRequest` is listed only from the host to the connector, but the reference peer sends it for every aborted call, a connector's `host.*` request included. A host peer that accepts `PLUGIN_NOTIFICATIONS` reports `notification not accepted: $/cancelRequest` and aborts nothing. See [overview.md](overview.md#messages-by-direction), [json-rpc.md](json-rpc.md#methods-and-directions), [lifecycle.md](lifecycle.md#cancelrequest), [host-services.md](host-services.md#errors), [reference-peer.md](reference-peer.md#known-limitations), [security.md](security.md#strict-message-validation), [minimal-connector.md](../guides/minimal-connector.md#7-cancellation).
+- **Known limitation.** An incoming request id reused while a request with the same id is being served overwrites the table of requests being served: `$/cancelRequest` reaches only the latest one, and the end of either removes the entry. See [reference-peer.md](reference-peer.md#known-limitations), [security.md](security.md#strict-message-validation).
+- **Unspecified.** Whether the receiver must answer a cancelled request. The reference peer answers once the handler settles (with the result, `INTERNAL_ERROR` or `REQUEST_CANCELLED`), and sends nothing while the handler is still running or after `close`. See [lifecycle.md](lifecycle.md#cancelrequest).
+- **Unspecified.** The order between a notification that cites a request (`$/progress`, `ai.delta`) and the response to that request, and what a receiver does with such a notification after the response. See [json-rpc.md](json-rpc.md#the--methods), [transport.md](transport.md#what-the-package-defines).
+- **Unspecified.** Which requests may report `$/progress`, whether `fraction` must grow, and what the host does with an `id` that matches no pending request. See [lifecycle.md](lifecycle.md#progress).
+- **Unspecified.** For `ai.delta`: whether the final `content` repeats the streamed text (the reference test and the guide do), where `thinking` text goes in the result, whether deltas are allowed when `stream` or the `streaming` capability is `false`, whether a delta may follow the response or cite an unknown id, and whether an empty `text` has a meaning. See [ai-chat.md](ai-chat.md#params-deltaparamsschema-type-deltaparams), [minimal-connector.md](../guides/minimal-connector.md#6-aichat-and-its-stream).
+
+## Connections and host services
+
+- **Unspecified.** The connection view does not tie `settings` keys or `secretsSet` names to the declared fields, does not require `secretsSet` items to be unique, and does not say whether an empty field is omitted or carries its `default`. See [lifecycle.md](lifecycle.md#the-connection-view).
+- **Unspecified.** Whether `connections.changed` carries the complete list or only the changed connections, and which events trigger it. See [lifecycle.md](lifecycle.md#connectionschanged).
+- **Unspecified.** The cases in which a host refuses a `host.*` request: the code's only example is "a secret of another connection". See [host-services.md](host-services.md#errors).
+- **Unspecified.** The access rule of `host.secrets.get`: when the host answers `{ "value": null }` rather than an error, whether `field` must name a declared field of type `secret`, and which connections a connector may read. The example host refuses with `HOST_REFUSED`. See [host-services.md](host-services.md#hostsecretsget), [security.md](security.md#secrets), [minimal-host.md](../guides/minimal-host.md#4-serve-the-connector).
+- **Unspecified.** `host.secrets.set` with `value: null` (erase the secret, or store an empty one) and its effect on `secretsSet`; whether `field` must be a declared secret field, whether the host sends `connections.changed` after a write, and whether it may refuse a write. See [host-services.md](host-services.md#hostsecretsset), [security.md](security.md#secrets).
+- **Unspecified.** The flow of the reserved `host.oauth.authorize`: how the host uses the URLs, what `loopback` implies, where tokens are stored and how the connector reads them (the result is `null`), how `permissions.oauth` gates it, and whether a host that does not serve it answers `NOT_IMPLEMENTED` or `METHOD_NOT_FOUND`. See [host-services.md](host-services.md#hostoauthauthorize), [security.md](security.md#secrets).
+- **Known limitation.** The URLs and `clientId` of `host.oauth.authorize` are plain strings with no check of form or scheme, empty values included. See [host-services.md](host-services.md#hostoauthauthorize).
+- **Unspecified.** What a host does with a `host.log` line, the meaning and format of `code`, and any rule on what a connector puts in `message` and `fields`. See [lifecycle.md](lifecycle.md#hostlog).
+- **Unspecified.** No rule keeps secrets out of `host.log`, of the `headers` and `body` of `PROVIDER_ERROR` data, or of `detail` texts. See [security.md](security.md#secrets), [ai-chat.md](ai-chat.md#provider_error).
+- **Known limitation.** The network guard behind `host.netlog`, and its `SYNAPLUG_NET_GUARD` variable, belong to the connector runtime, outside the package; `api` is the constant `fetch`. See [lifecycle.md](lifecycle.md#hostnetlog).
+- **Unspecified.** How a host asks for the network guard, and whether a connector that implements no guard must send `host.netlog`. See [lifecycle.md](lifecycle.md#hostnetlog).
+- **Unspecified.** Whether a connector must trust the host: no authentication of the host to the connector is defined. See [security.md](security.md#threat-model).
+
+## The `ai.chat` family
+
+- **Unspecified.** Whether `model` carries `ModelEntry.id` as listed (without the host's prefix) or another form, and what a connector does when `capabilities` contradicts its own view of the model. See [ai-chat.md](ai-chat.md#params-chatparamsschema-type-chatparams).
+- **Unspecified.** The meaning of `agentType` and the use of `promptCacheKey`; the defaults when `temperature`, `maxTokens` or `reasoningEffort` is absent; whether a `reasoningEffort` that the connector does not forward makes the request an error; the unit of `maxTokens` and the order of `messages`. See [ai-chat.md](ai-chat.md#the-request).
+- **Unspecified.** Which content blocks each role may carry (for example where a `tool_result` sits), and whether consecutive messages may share a role. See [ai-chat.md](ai-chat.md#messages).
+- **Unspecified.** Whether `image` block data is valid base64 matching `mediaType`, and what happens with an `image` block for a model whose `vision` is `false`. See [ai-chat.md](ai-chat.md#image), [models.md](models.md#capabilities).
+- **Known limitation.** A `tool_result` is a single string: it cannot carry images or structured blocks. See [ai-chat.md](ai-chat.md#tool_result).
+- **Unspecified.** Uniqueness of `tool_use` ids, the pairing of every `tool_use` with a `tool_result`, and whether an absent `is_error` means `false`. See [ai-chat.md](ai-chat.md#tool_result).
+- **Unspecified.** The format of `provider_state` data, the namespace of `provider`, who produces the block, and whether the host must send it back unchanged, and to which connector or provider. See [ai-chat.md](ai-chat.md#provider_state), [security.md](security.md#untrusted-content-from-models-and-providers).
+- **Known limitation.** `PROTOCOL_LIMITS.providerStateBytes` counts characters, not bytes, and its comment ("one `provider_state` per message") matches no constraint of the schema. See [ai-chat.md](ai-chat.md#provider_state), [limits.md](limits.md#behavior-at-a-bound).
+- **Unspecified.** What `cache_control` (`ephemeral`) asks of the connector, how it relates to the `promptCache` capability, and what a connector does with it for a model without a prompt cache. See [ai-chat.md](ai-chat.md#cache_control).
+- **Known limitation.** Field names mix two casings: `cache_control`, `tool_use_id` and `is_error` are in snake_case, every other field in camelCase. The names are frozen. See [ai-chat.md](ai-chat.md#cache_control).
+- **Unspecified.** The JSON Schema dialect of a tool's `inputSchema`, the uniqueness of tool names, and who checks a `tool_use.input` against it. See [ai-chat.md](ai-chat.md#tools).
+- **Unspecified.** The meaning of `auto`, `required` and `none` beyond their names, a forced choice on a model whose `forcedToolChoice` is `no`, a `toolChoice` without `tools`, and a named function that is not in `tools`. See [ai-chat.md](ai-chat.md#tool-choice).
+- **Unspecified.** The meaning of an absent `finishReason`. See [ai-chat.md](ai-chat.md#result-chatresultschema-type-chatresult).
+- **Known limitation.** `finishReason` is a closed list (`stop`, `tool_use`, `max_tokens`): a refusal or a content filter has no value, and none can be added within version 1. See [ai-chat.md](ai-chat.md#result-chatresultschema-type-chatresult).
+- **Unspecified.** The meaning of each `PROVIDER_ERROR` kind beyond its name, how a host reacts to it (retry, back-off), whether `status` is an HTTP status, and whether `retryAfterMs` binds the host. See [ai-chat.md](ai-chat.md#provider_error).
+
+## Models, connection tests and probes
+
+- **Unspecified.** The unit of `contextWindow` and `maxOutput`, whether one includes the other, how a host treats `tools: "unknown"`, and whether `vision: false` forbids `image` blocks. See [models.md](models.md#capabilities).
+- **Known limitation.** A model with `text: false` (images only) must still declare `contextWindow`, `maxOutput`, tool support and the other text capabilities: the protocol gives no neutral value. See [models.md](models.md#example).
+- **Unspecified.** How `ModelEntry.origin` relates to the per-field origins (`sources`, `extraSources`), and why the entry origin has no `default` value. `promptCache`, `streaming` and `reasoningEffort` have no tracked origin. See [models.md](models.md#origin-per-field).
+- **Known limitation.** The bound of 32 keys of `extraSources` is a zod refinement that the generated JSON Schema does not express. See [models.md](models.md#origin-per-field).
+- **Unspecified.** Whether the merge and split rules of `capabilitySourcesOf` and `wireCapabilitySources` bind every implementation or only describe the reference code. See [models.md](models.md#capabilitysourcesof-and-wirecapabilitysources).
+- **Unspecified.** The form of the prefix a host adds to a model id and the rule that builds it; model ids need not be unique in a list, and no order is defined. See [models.md](models.md#model-entry).
+- **Unspecified.** For a connection draft: the meaning of a `null` secret, whether the connector reads the draft secrets instead of calling `host.secrets.get`, that it must not keep the draft, whether a test may make a paid call, and the number of entries of `settings` and `secrets`. See [models.md](models.md#connection-draft), [models.md](models.md#limits).
+- **Unspecified.** Whether `ai.testConnection` reports a failure only through `state` or may also fail with `PROVIDER_ERROR`, and whether `modelCount` may appear when `state` is not `ok`. See [models.md](models.md#connection-states).
+- **Known limitation.** `connectionStateOfFailure` maps transient failures (`RATE_LIMIT`, `SERVER_ERROR`, `QUOTA_EXHAUSTED`, `CREDIT_EXHAUSTED`, `STREAM_INTERRUPTED`) to `incompatible`, the state of an unsuitable API. See [models.md](models.md#connection-state-of-a-failure).
+- **Unspecified.** Whether a host must map failures with `connectionStateOfFailure` or may use its own mapping. See [models.md](models.md#connection-state-of-a-failure).
+- **Unspecified.** Which calls a probe makes, their cost and duration, which returned capabilities the host marks `detected`, and how it merges them with the stored entry. See [models.md](models.md#probe-findings).
+
+## Pricing
+
+- **Unspecified.** Whether `reasoningTokens` are part of `outputTokens` or billed on top of them; `estimateChatCost` ignores them. See [ai-chat.md](ai-chat.md#reported-cost), [models.md](models.md#estimating-the-cost-of-a-call), [pricing.md](pricing.md#when-the-cost-is-unknown).
+- **Unspecified.** Whether `usage.priceUsd` includes the cache costs, and how a connector reports a price it learns only after the response. See [ai-chat.md](ai-chat.md#reported-cost).
+- **Unspecified.** How a host estimates token counts before a call, treats a call without `usage`, and rounds or accumulates amounts. Prices are in US dollars only. See [pricing.md](pricing.md#when-the-cost-is-unknown).
+- **Unspecified.** How the cost of an image call is estimated: `estimateChatCost` covers text calls only, and nothing says which image price applies when `quality` is absent, or how `costPerCall` combines with `priceUsd`. See [pricing.md](pricing.md#when-the-cost-is-unknown), [images.md](images.md#pricing).
+- **Known limitation.** `estimateChatCost` does not validate its inputs: negative counts count as 0, and in the total input shape, cache counts larger than `inputTokens` give 0 plain input tokens while the cache is still charged. See [pricing.md](pricing.md#when-the-cost-is-unknown).
+
+## Image generation
+
+- **Unspecified.** No function of the package reads the `ai.chat` features, so nothing enforces that the host calls the image methods only when `image-generation` or `image-edit` is declared. The meaning of `image-edit` without `image-generation`, of `supportsEdit: true` without `image-edit`, and of an `imageGeneration` capability without either feature is not defined. See [images.md](images.md#enabling-image-generation).
+- **Known limitation.** Image setting values are case-insensitive in the zod schema, but the generated JSON Schema pattern has no flag and accepts lower case only: `1024X1024` passes zod and fails the JSON Schema. See [images.md](images.md#the-image-generation-capability), [models.md](models.md#image-generation), [limits.md](limits.md#bounds-that-the-json-schemas-do-not-carry).
+- **Unspecified.** The meaning of `approxLatencySeconds`, the relation between `supportsMultipleOutputs` and `maxImagesPerCall`, and whether `priceUsd` entries must use listed sizes and qualities, with unique pairs. See [images.md](images.md#the-image-generation-capability).
+- **Unspecified.** The host checks of images (format read from the header, 40 megapixels, re-encoding) are not implemented by the package; how a failed image is reported, and whether the host checks the images it sends, are not defined. See [images.md](images.md#host-side-validation).
+- **Unspecified.** Nothing ties `size`, `quality`, `outputFormat`, `n`, `references` and `background` to the model's capability; the provider defaults and the meaning of `seed` are not defined. See [images.md](images.md#params).
+- **Unspecified.** The meaning of an empty `images` array, of fewer images than requested, of `usage.images` and of `revisedPrompt`. See [images.md](images.md#result).
+- **Unspecified.** `ai.editImage` has no mask, and the relation between `size` and the size of the image to edit is not defined. See [images.md](images.md#result-1).
+- **Unspecified.** No classification of `ProviderErrorData` for image calls: `content_policy_violation` is the only `providerCode` the code names. See [images.md](images.md#moderation-refusals).
+
+## The `design.mockup` family
+
+- **Unspecified.** The host checks of returned files (header, 40 megapixels, decoding, HTML rendering) are not in the package, nor how a host reports files that fail them. See [design-mockup.md](design-mockup.md#overview).
+- **Unspecified.** What rejecting a `design.mockup` family with an inconsistent feature set entails (refusing the connector, or keeping it without the family); `readManifest` does not interpret `features`. See [design-mockup.md](design-mockup.md#declaring-features).
+- **Unspecified.** Apart from `mockup.extension`, the package does not state that a host calls a method only when the related feature is declared. See [design-mockup.md](design-mockup.md#overview).
+- **Known limitation.** `pixel-ratio:` and `max-duration-ms:` are parsed with `Number()`, which accepts `0x2`, ` 2`, `2.0` or `1e6`; huge finite values are lowered to 900,000 while a value that `Number()` turns into `Infinity` is refused, and a repeated value feature replaces the previous one. See [design-mockup.md](design-mockup.md#mockupcapabilitiesof).
+- **Known limitation.** `MOCKUP_EXTENSION_NAME` accepts names of up to 55 characters, but a feature has at most 64 characters, so `extension:<name>` can declare names of up to 54 characters only. See [design-mockup.md](design-mockup.md#mockupcapabilitiesof).
+- **Unspecified.** `mockupCapabilitiesOf` checks four consistency rules only (for example `import-image` without `turn` passes), and the meaning of `devices` and `pixelRatio` against the values a provider's files declare is not defined. See [design-mockup.md](design-mockup.md#mockupcapabilitiesof).
+- **Unspecified.** How the host derives `projectKey`. See [design-mockup.md](design-mockup.md#identifiers).
+- **Known limitation.** `language` is the closed list `fr`, `en`, frozen in protocol 1.1 and narrower than the free `locale` of `initialize`: adding a language is a breaking change. See [design-mockup.md](design-mockup.md#mockup-request), [versioning.md](versioning.md#capability-sources-across-versions).
+- **Known limitation.** `mockupFilesSchema` does not tie `kind` to the fields present: `kind: "html"` without `html`, or an `image` without `imageMediaType`, is valid. See [design-mockup.md](design-mockup.md#files-of-a-screen).
+- **Unspecified.** What distinguishes the failure kinds `timeout` and `network`, which share one description. See [design-mockup.md](design-mockup.md#failure-kinds).
+- **Unspecified.** The "batch" that `unavailable` and `lost` stop, and the "fallback" after a refused edit, are host concepts the package does not define. See [design-mockup.md](design-mockup.md#outcome).
+- **Known limitation.** `deadlineAt` assumes that the connector reads the same clock as the host; no clock offset is carried. See [design-mockup.md](design-mockup.md#deadline).
+- **Unspecified.** The shape of `brief`, and the list of `reason` codes of `MockupRefResult`, which is open. See [design-mockup.md](design-mockup.md#mockupapplydesignsystem).
+- **Unspecified.** What `ref` designates in a `mockup.newRemoteProject` result, how it is linked to `projectKey`, and what happens to a remote project linked before. See [design-mockup.md](design-mockup.md#mockupnewremoteproject).
+- **Known limitation.** `providerNote` and `htmlNote` of `mockup.recover` are described as texts in the requested language, but its params carry no `language`. See [design-mockup.md](design-mockup.md#mockuprecover).
+- **Known limitation.** `mockup.openTurn` carries host-specific interface hints, and is frozen as such in protocol 1.1: no method closes a turn and the lifetime of `turnId` is not defined, `priorState` is an opaque text supplied once, several fields are interface texts and presentation hints, and `language` is the closed list `fr`, `en`. See [design-mockup.md](design-mockup.md#mockupopenturn).
+- **Unspecified.** The meaning of `notes`, of `announce` in a `refused` result and of `no_remote_project`; the prefix of the `scope.project` match; the "account has not changed" case, although `scope.accounts` is required; when the host opens a turn. See [design-mockup.md](design-mockup.md#mockupopenturn).
+- **Unspecified.** The difference between the `imported` and `cached` outcomes of `mockup.importImage`, the relation between `route-unavailable` and `importAvailable`, and the values of `failure.kind` (a free string) and `failure.status`. See [design-mockup.md](design-mockup.md#mockupimportimage).
+- **Known limitation.** `mockup.testConnection` has no `draft` (a `draft` member is dropped), so a connection not saved yet cannot be tested through it. See [design-mockup.md](design-mockup.md#mockuptestconnection).
+- **Unspecified.** No registry of extension names, and no error for an operation the connector does not know. See [design-mockup.md](design-mockup.md#mockupextension).
+- **Unspecified.** Whether a connector may answer a `mockup.*` request with `PROVIDER_ERROR` instead of a failure inside the result, and how a host treats it. See [design-mockup.md](design-mockup.md#errors).
+- **Unspecified.** How a host enforces the declared `maxDurationMs`. See [design-mockup.md](design-mockup.md#limits).
+- **Unspecified.** How a host renders mockup HTML and Markdown notices (isolation, scripts): only their validation is described. See [security.md](security.md#untrusted-content-from-models-and-providers).
+
+## Update feeds and addresses
+
+- **Unspecified.** Whether `CATALOG_MAX_BYTES` (1 MiB) also applies to a third-party feed. See [feed.md](feed.md#2-constants).
+- **Known limitation.** `CATALOG_VALIDITY_DAYS` (90) is checked nowhere: a catalog valid for 400 days is accepted. See [feed.md](feed.md#2-constants).
+- **Known limitation.** A version entry with neither `protocol` nor `products` is valid but never serves any host. See [feed.md](feed.md#43-version-entry-catalogversionschema-type-catalogversion).
+- **Unspecified.** Which bytes `sha256` and `size` describe, the check of a downloaded package against them, and whether the manifest inside the package must carry the entry's `id` and `version`. See [feed.md](feed.md#43-version-entry-catalogversionschema-type-catalogversion).
+- **Unspecified.** Where `lastSerialSeen` is stored, its initial value, when it is updated, two different documents with the same serial, and for a third-party feed whether the serial is kept per connector or per URL. See [feed.md](feed.md#52-judgecatalog).
+- **Known limitation.** A previous version that the catalog does not list counts as safe for a rollback, and is never checked against the product or `acceptUrl`. See [feed.md](feed.md#54-planupdates).
+- **Known limitation.** The newest-first order puts a prerelease before its release: with `1.0.1` and `1.0.1-beta` installable, the plan proposes `1.0.1-beta`, and an installed `1.0.0-beta` is never updated to `1.0.0`. See [feed.md](feed.md#54-planupdates).
+- **Unspecified.** How a host carries out an update plan: checking the package against `size` and `sha256`, what "disable" means, how many versions it keeps on disk, how often it computes a plan. See [feed.md](feed.md#54-planupdates).
+- **Known limitation.** URL forms are permissive: the port is not range-checked, a host name label may have 64 characters, a trailing `/.` and `%2e%2e` segments are accepted, and a host made of digit labels (`10.0.0.1`) is of kind `https`. See [feed.md](feed.md#61-url-forms-catalogurlkind).
+- **Known limitation.** `acceptUrl`, the rule for the host's own catalog, applies no private-address check (`https://10.0.0.1/catalog.json` is accepted), and `acceptThirdPartyUrl` accepts a public IPv4 literal while it refuses every IPv6 literal. See [feed.md](feed.md#62-catalog-urls-accepturl), [security.md](security.md#address-admission-and-the-private-address-guard).
+- **Known limitation.** `isPrivateOrSpecialAddress` does not refuse some special blocks (`192.88.99.0/24`, 6to4 `2002::/16`, Teredo `2001::/32`, `fec0::/10`, `100::/64`, `::ffff:0:0:0/96`), whatever IPv4 address they embed. See [feed.md](feed.md#64-isprivateorspecialaddress), [security.md](security.md#address-admission-and-the-private-address-guard).
+- **Unspecified.** How a host follows HTTP redirects for a feed, a signature or a package, whether a redirect target goes through the same admission, and how the host ensures that the connection goes to the address it checked. See [feed.md](feed.md#63-third-party-urls-acceptthirdpartyurl), [security.md](security.md#address-admission-and-the-private-address-guard).
+- **Unspecified.** What a host does with an `invalid` update declaration: refuse the package, or install it without network updates. See [feed.md](feed.md#72-readupdatedeclaration).
+- **Known limitation.** Only `readUpdateDeclaration` reports an `updates` field on a connector of the reserved publisher, and `planThirdPartyUpdate` does not check the publisher itself. See [feed.md](feed.md#73-reserved-publisher).
+- **Unspecified.** What counts as a reinstallation, and whether the host replaces its stored feed URL with `next.url` after a key continuity check. See [feed.md](feed.md#74-key-continuity-judgekeycontinuity).
+- **Known limitation.** A third-party key cannot be rotated through an update: only a reinstallation changes the pinned key. See [security.md](security.md#signed-feeds-and-key-continuity).
+
+## Limits
+
+- **Unspecified.** No limit on the total size of a message, the number of messages, or the number of concurrent requests: the per-field bounds multiply. See [limits.md](limits.md#what-is-not-bounded), [ai-chat.md](ai-chat.md#limits), [security.md](security.md#size-bounds), [transport.md](transport.md#what-the-package-defines).
+- **Unspecified.** No bound on the number of keys of several records: the `settings` of a connection view, of a draft and of `initialize`, the `secrets` of a draft, the `headers` of `PROVIDER_ERROR` data and the `fields` of `host.log`. See [limits.md](limits.md#what-is-not-bounded), [models.md](models.md#limits).
+- **Unspecified.** No bound on the size, key count or depth of a `tool_use.input` or a tool `inputSchema`. See [limits.md](limits.md#what-is-not-bounded).
+- **Unspecified.** No bound on the size or depth of the `data` of a JSON-RPC error object, which the reference peer does not validate. See [limits.md](limits.md#what-is-not-bounded), [security.md](security.md#size-bounds).
+- **Unspecified.** No range bound on plain numbers: the number values of connection `settings`, of `host.log` `fields` and of a remote reference. See [limits.md](limits.md#what-is-not-bounded).
+- **Unspecified.** Several integers have only a lower bound (token counts, `contextWindow`, `maxOutput`, `retryAfterMs`, `durationsMs`, `deadlineAt`). See [limits.md](limits.md#what-is-not-bounded).
+- **Unspecified.** No limit on the number or rate of `ai.delta`, `$/progress`, `host.log` and `host.netlog` notifications. See [limits.md](limits.md#what-is-not-bounded).
+- **Unspecified.** Whether every zod release of the peer range `^4.3.4` counts string lengths in code points, as zod 4.6 does. See [limits.md](limits.md#what-is-not-bounded).
+- **Known limitation.** The serialized-size refinements (`remoteRefSchema`, the `design.mockup` JSON objects) count UTF-16 code units of the JSON text, while every other string bound counts code points. See [limits.md](limits.md#behavior-at-a-bound).
+
+## Versioning and frozen copies
+
+- **Unspecified.** The meaning of the patch component of `SYNAPLUG_PROTOCOL_API`. See [versioning.md](versioning.md#protocol-number-and-protocol-api-version).
+- **Unspecified.** What a breaking change bumps: the header of `protocol.ts` names the host's major API version (`ManifestProduct.api`), the header of `protocolFreeze.test.ts` the majors of `SYNAPLUG_PROTOCOL_API` and `SYNAPLUG_PROTOCOL`. See [versioning.md](versioning.md#protocol-number-and-protocol-api-version).
+- **Known limitation.** The compatibility test compares only `enum`, `const` and `required`: a narrowed bound, a tightened pattern or a changed type is not reported by it. See [versioning.md](versioning.md#what-the-test-checks).
+- **Known limitation.** Manifest compatibility holds in one direction only: a manifest that uses a 1.1 field (`protocol`, `permissions.files`, `permissions.processes`, `permissions.env`) or omits `products` is invalid for a 1.0 host. See [versioning.md](versioning.md#what-the-test-checks).
+- **Known limitation.** The freeze compares JSON Schemas, so it does not see a change to a zod refinement (image byte bounds, serialized sizes, the 32 keys of `extraSources`, the path and name rules). See [versioning.md](versioning.md#freeze).
+- **Known limitation.** The current frozen copy is named `protocol-v1.frozen.json` while it holds API 1.1. See [versioning.md](versioning.md#freeze).
+- **Known limitation.** The frozen copies are not part of the published npm package: the 1.0 schemas are available from the repository only. See [conformance.md](conformance.md#the-frozen-copies).
+- **Unspecified.** No test checks that the package version and `SYNAPLUG_PROTOCOL_API` agree. See [versioning.md](versioning.md#npm-package-version).

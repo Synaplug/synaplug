@@ -1,0 +1,33 @@
+name: Specification question
+description: A question about the protocol, the manifest or the update feed, or a gap in the specification.
+labels: ['spec', 'question']
+body:
+  - type: input
+    id: section
+    attributes:
+      label: Specification section
+      description: The page or section concerned, or the exported schema or method.
+      placeholder: docs/spec/lifecycle.md, or ai.chat
+    validations:
+      required: true
+  - type: textarea
+    id: question
+    attributes:
+      label: Question
+      description: What is unclear, missing or contradictory.
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: What you are building (a host, a connector, an implementation in another language), and why it matters.
+    validations:
+      required: false
+  - type: textarea
+    id: reading
+    attributes:
+      label: Your reading
+      description: How you understand the code or the specification today, if you have a view.
+    validations:
+      required: false

@@ -1,0 +1,8 @@
+[@synaplug/protocol](../../README.md) / [@synaplug/protocol](../README.md) / chatMessageSchema
+
+# Variable: chatMessageSchema
+
+> `const` **chatMessageSchema**: `ZodObject`\<\{ `content`: `ZodArray`\<`ZodDiscriminatedUnion`\<\[`ZodObject`\<\{ `cache_control`: `ZodOptional`\<`ZodObject`\<\{ `type`: `ZodLiteral`\<...\>; \}, `$strip`\>\>; `text`: `ZodString`; `type`: `ZodLiteral`\<`"text"`\>; \}, `$strip`\>, `ZodObject`\<\{ `cache_control`: `ZodOptional`\<`ZodObject`\<\{ `type`: `ZodLiteral`\<...\>; \}, `$strip`\>\>; `source`: `ZodObject`\<\{ `data`: `ZodString`; `mediaType`: `ZodEnum`\<\{ `image/gif`: ...; `image/jpeg`: ...; `image/png`: ...; `image/webp`: ...; \}\>; `type`: `ZodLiteral`\<`"base64"`\>; \}, `$strip`\>; `type`: `ZodLiteral`\<`"image"`\>; \}, `$strip`\>, `ZodObject`\<\{ `cache_control`: `ZodOptional`\<`ZodObject`\<\{ `type`: `ZodLiteral`\<...\>; \}, `$strip`\>\>; `id`: `ZodString`; `input`: `ZodRecord`\<`ZodString`, `ZodUnknown`\>; `name`: `ZodString`; `type`: `ZodLiteral`\<`"tool_use"`\>; \}, `$strip`\>, `ZodObject`\<\{ `cache_control`: `ZodOptional`\<`ZodObject`\<\{ `type`: `ZodLiteral`\<...\>; \}, `$strip`\>\>; `content`: `ZodString`; `is_error`: `ZodOptional`\<`ZodBoolean`\>; `tool_use_id`: `ZodString`; `type`: `ZodLiteral`\<`"tool_result"`\>; \}, `$strip`\>, `ZodObject`\<\{ `cache_control`: `ZodOptional`\<`ZodObject`\<\{ `type`: `ZodLiteral`\<...\>; \}, `$strip`\>\>; `data`: `ZodString`; `provider`: `ZodString`; `type`: `ZodLiteral`\<`"provider_state"`\>; \}, `$strip`\>\], `"type"`\>\>; `role`: `ZodEnum`\<\{ `assistant`: `"assistant"`; `user`: `"user"`; \}\>; \}, `$strip`\>
+
+A message of the conversation of an `ai.chat` request. There is no `system`
+role: system instructions travel in `request.systemPrompt`.

@@ -1,0 +1,5 @@
+# The format scripts pass .gitignore to Prettier as well: what it lists is not repeated here.
+pnpm-lock.yaml
+**/test/frozen/
+**/schemas/*.schema.json
+docs/api/

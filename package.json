@@ -1,0 +1,38 @@
+{
+  "name": "synaplug",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.26.0",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "build": "pnpm -r run build",
+    "typecheck": "pnpm -r run typecheck && tsc -p scripts/tsconfig.json",
+    "test": "pnpm -r run test",
+    "lint": "eslint .",
+    "format": "prettier --write . --ignore-path .gitignore --ignore-path .prettierignore",
+    "format:check": "prettier --check . --ignore-path .gitignore --ignore-path .prettierignore",
+    "docs:api": "typedoc",
+    "docs:api:check": "node --disable-warning=ExperimentalWarning scripts/check-api-docs.ts",
+    "docs:coverage": "pnpm --filter @synaplug/protocol run build && node --disable-warning=ExperimentalWarning scripts/doc-coverage.ts",
+    "docs:coverage:check": "pnpm --filter @synaplug/protocol run build && node --disable-warning=ExperimentalWarning scripts/doc-coverage.ts --check",
+    "schemas:check": "node --disable-warning=ExperimentalWarning scripts/check-schemas.ts",
+    "package:check": "node --disable-warning=ExperimentalWarning scripts/check-package.ts",
+    "licenses:check": "node --disable-warning=ExperimentalWarning scripts/check-licenses.ts",
+    "dco:check": "node --disable-warning=ExperimentalWarning scripts/check-dco.ts",
+    "check": "pnpm build && pnpm typecheck && pnpm lint && pnpm format:check && pnpm test && pnpm schemas:check && pnpm docs:api:check && pnpm docs:coverage:check && pnpm package:check && pnpm licenses:check"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.5",
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.20.7",
+    "eslint": "^10.16.0",
+    "prettier": "^3.10.2",
+    "publint": "^0.3.25",
+    "typedoc": "^0.28.20",
+    "typedoc-plugin-markdown": "^4.14.1",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.74.0"
+  }
+}

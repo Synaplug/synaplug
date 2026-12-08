@@ -1,0 +1,17 @@
+{
+  "$schema": "https://typedoc-plugin-markdown.org/schema.json",
+  "plugin": ["typedoc-plugin-markdown", "./scripts/typedoc-entry-points.mjs"],
+  "entryPoints": ["packages/protocol/src/index.ts", "packages/protocol/src/feed/index.ts"],
+  "tsconfig": "packages/protocol/tsconfig.build.json",
+  "out": "docs/api",
+  "name": "@synaplug/protocol",
+  "readme": "scripts/api-readme.md",
+  "mergeReadme": true,
+  "disableSources": true,
+  "excludePrivate": true,
+  "excludeInternal": true,
+  "cleanOutputDir": true,
+  "hidePageHeader": true,
+  "excludeScopesInPaths": true,
+  "treatWarningsAsErrors": true
+}

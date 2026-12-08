@@ -1,0 +1,341 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Synaplug connector manifest (synaplug/1)",
+  "description": "The manifest of a Synaplug connector package, read strictly. `entry.main` and `files[].path` are plain relative paths (no leading `/`, no backslash, no `.`, `..` or empty segment, NFC); paths in `permissions.files` are absolute or under `~/`, never the root nor `~` alone. Generated from the zod schemas of @synaplug/protocol by scripts/build-schemas.ts: do not edit. The zod schemas remain the reference: their refinements are not expressible here.",
+  "type": "object",
+  "properties": {
+    "format": {
+      "type": "string",
+      "const": "synaplug/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,31}\\.[a-z0-9][a-z0-9-]{0,47}$"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^(\\d{1,6})\\.(\\d{1,6})\\.(\\d{1,6})(?:-([0-9A-Za-z.-]{1,64}))?$"
+    },
+    "publisher": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,31}$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "name": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "minLength": 2,
+        "maxLength": 8
+      },
+      "additionalProperties": {
+        "type": "string",
+        "maxLength": 512
+      }
+    },
+    "description": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "minLength": 2,
+        "maxLength": 8
+      },
+      "additionalProperties": {
+        "type": "string",
+        "maxLength": 512
+      }
+    },
+    "protocol": {
+      "type": "string",
+      "pattern": "^(\\^|~|>=)?(\\d{1,6})\\.(\\d{1,6})\\.(\\d{1,6})$"
+    },
+    "products": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{0,31}$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "api": {
+            "type": "string",
+            "pattern": "^(\\^|~|>=)?(\\d{1,6})\\.(\\d{1,6})\\.(\\d{1,6})$"
+          }
+        },
+        "required": [
+          "api"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "entry": {
+      "type": "object",
+      "properties": {
+        "runtime": {
+          "type": "string",
+          "const": "node"
+        },
+        "main": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        }
+      },
+      "required": [
+        "runtime",
+        "main"
+      ],
+      "additionalProperties": false
+    },
+    "capabilities": {
+      "minItems": 1,
+      "maxItems": 16,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "family": {
+            "type": "string",
+            "maxLength": 64,
+            "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-zA-Z0-9]*)+$"
+          },
+          "version": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "features": {
+            "maxItems": 64,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 64
+            }
+          }
+        },
+        "required": [
+          "family",
+          "version"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "connection": {
+      "type": "object",
+      "properties": {
+        "multiple": {
+          "type": "boolean"
+        },
+        "fields": {
+          "maxItems": 32,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-zA-Z][a-zA-Z0-9_]{0,63}$"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "text",
+                  "secret",
+                  "url",
+                  "number",
+                  "boolean"
+                ]
+              },
+              "required": {
+                "type": "boolean"
+              },
+              "label": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "minLength": 2,
+                  "maxLength": 8
+                },
+                "additionalProperties": {
+                  "type": "string",
+                  "maxLength": 512
+                }
+              },
+              "default": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 4096
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "boolean"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "required",
+              "label"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "multiple",
+        "fields"
+      ],
+      "additionalProperties": false
+    },
+    "permissions": {
+      "type": "object",
+      "properties": {
+        "network": {
+          "maxItems": 64,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 256
+          }
+        },
+        "oauth": {
+          "type": "boolean"
+        },
+        "storage": {
+          "type": "boolean"
+        },
+        "files": {
+          "maxItems": 32,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1024
+              },
+              "access": {
+                "type": "string",
+                "enum": [
+                  "read",
+                  "read-write"
+                ]
+              }
+            },
+            "required": [
+              "path",
+              "access"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "processes": {
+          "maxItems": 32,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          }
+        },
+        "env": {
+          "maxItems": 32,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,127}$"
+          }
+        }
+      },
+      "required": [
+        "network",
+        "oauth",
+        "storage"
+      ],
+      "additionalProperties": false
+    },
+    "updates": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "publicKey": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$"
+        }
+      },
+      "required": [
+        "url",
+        "publicKey"
+      ],
+      "additionalProperties": false
+    },
+    "files": {
+      "minItems": 1,
+      "maxItems": 500,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 52428800
+          }
+        },
+        "required": [
+          "path",
+          "sha256",
+          "size"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "format",
+    "id",
+    "version",
+    "publisher",
+    "name",
+    "entry",
+    "capabilities",
+    "connection",
+    "permissions",
+    "files"
+  ],
+  "additionalProperties": false
+}

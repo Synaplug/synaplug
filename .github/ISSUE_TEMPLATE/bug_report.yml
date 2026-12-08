@@ -1,0 +1,54 @@
+name: Bug report
+description: Something in the package or the JSON Schema files does not behave as specified.
+labels: ['bug']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for the report. For a security issue, do not open an issue: follow the
+        security policy (SECURITY.md) and report it privately.
+  - type: input
+    id: version
+    attributes:
+      label: Package version
+      description: The version of `@synaplug/protocol`.
+      placeholder: 1.1.0
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Node.js version, zod version, operating system.
+      placeholder: Node.js 22.18.0, zod 4.6.7, Linux
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you did, and what the package returned.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+      description: What should have happened. Link the section of the specification if there is one.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal reproduction
+      description: The smallest code or input that shows the problem. Use neutral values, never real secrets.
+      render: ts
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I searched the existing issues and found no duplicate.
+          required: true

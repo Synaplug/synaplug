@@ -1,0 +1,77 @@
+# The checks of every change. `pnpm check` runs the same steps locally.
+# The release workflow calls this workflow before it publishes.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  checks:
+    name: Checks (Node.js ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['22', '24', '26']
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The version of pnpm comes from the `packageManager` field of package.json.
+      - name: Set up pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          cache: true
+
+      - name: Set up Node.js ${{ matrix.node }}
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+
+      - name: Install the dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build
+        run: pnpm build
+
+      - name: Type-check
+        run: pnpm typecheck
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Check the formatting
+        run: pnpm format:check
+
+      - name: Test
+        run: pnpm test
+
+      - name: Check that the JSON Schema files are up to date
+        run: pnpm schemas:check
+
+      - name: Check that the API reference is up to date
+        run: pnpm docs:api:check
+
+      - name: Check the documentation coverage
+        run: pnpm docs:coverage:check
+
+      - name: Check the package archive (contents, publint, types)
+        run: pnpm package:check
+
+      - name: Check the licenses of the runtime dependencies
+        run: pnpm licenses:check

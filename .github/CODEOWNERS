@@ -1,0 +1,12 @@
+# The maintainers of the project. Every pull request needs the approval of a code owner.
+# The members of the team below are the maintainers (see GOVERNANCE.md).
+
+* @synaplug/maintainers
+
+# Protocol changes: the shapes, the frozen copies and the JSON Schema files.
+/packages/protocol/src/ @synaplug/maintainers
+/packages/protocol/test/frozen/ @synaplug/maintainers
+/packages/protocol/schemas/ @synaplug/maintainers
+/docs/spec/ @synaplug/maintainers
+/docs/proposals/ @synaplug/maintainers
+/GOVERNANCE.md @synaplug/maintainers

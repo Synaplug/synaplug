@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/synaplug/synaplug/security/advisories/new
+    about: Report vulnerabilities privately. Never open a public issue for a security problem.
+  - name: Specification
+    url: https://github.com/synaplug/synaplug/tree/main/docs/spec
+    about: Read the specification before asking a question.

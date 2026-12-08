@@ -1,0 +1,42 @@
+name: Protocol proposal
+description: Suggest a change to the protocol, the manifest or the update feed.
+labels: ['proposal']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue discusses an idea before a formal proposal is written. A change to the
+        protocol is only accepted through a proposal under `docs/proposals/`, following
+        GOVERNANCE.md.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What a host or a connector cannot do today, or does badly. Give a concrete case.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Proposed change
+      description: The methods, notifications or fields affected, and how.
+    validations:
+      required: true
+  - type: dropdown
+    id: compatibility
+    attributes:
+      label: Compatibility
+      description: An optional field or a new method is compatible; anything else is breaking.
+      options:
+        - Compatible (optional field or new method)
+        - Breaking
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives
+      description: Other designs you considered, including doing nothing.
+    validations:
+      required: false

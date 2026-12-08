@@ -1,0 +1,182 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Synaplug update feed (catalog.json, format 1)",
+  "description": "A signed index of connector versions: the official catalog, or the feed a third-party manifest declares in `updates`. `publishedAt` and `expiresAt` are UTC instants (`YYYY-MM-DDTHH:MM:SS[.mmm]Z`), `expiresAt` is later than `publishedAt`, ids and versions are unique, and every `url` is an absolute https URL (http on the loopback interface only in test setups). Generated from the zod schemas of @synaplug/protocol by scripts/build-schemas.ts: do not edit. The zod schemas remain the reference: their refinements are not expressible here.",
+  "type": "object",
+  "properties": {
+    "format": {
+      "type": "number",
+      "const": 1
+    },
+    "serial": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+    },
+    "publishedAt": {
+      "type": "string"
+    },
+    "expiresAt": {
+      "type": "string"
+    },
+    "plugins": {
+      "maxItems": 500,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,31}\\.[a-z0-9][a-z0-9-]{0,47}$"
+          },
+          "name": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 8
+            },
+            "additionalProperties": {
+              "type": "string",
+              "maxLength": 512
+            }
+          },
+          "description": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 8
+            },
+            "additionalProperties": {
+              "type": "string",
+              "maxLength": 512
+            }
+          },
+          "publisher": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9-]{0,31}$"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          "versions": {
+            "minItems": 1,
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "version": {
+                  "type": "string",
+                  "pattern": "^\\d{1,6}\\.\\d{1,6}\\.\\d{1,6}(?:-[0-9A-Za-z.-]{1,64})?$"
+                },
+                "protocol": {
+                  "type": "string",
+                  "pattern": "^(\\^|~|>=)?\\d{1,6}\\.\\d{1,6}\\.\\d{1,6}$"
+                },
+                "products": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                  },
+                  "additionalProperties": {
+                    "type": "object",
+                    "properties": {
+                      "api": {
+                        "type": "string",
+                        "pattern": "^(\\^|~|>=)?\\d{1,6}\\.\\d{1,6}\\.\\d{1,6}$"
+                      }
+                    },
+                    "required": [
+                      "api"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "families": {
+                  "minItems": 1,
+                  "maxItems": 16,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "family": {
+                        "type": "string",
+                        "maxLength": 64,
+                        "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-zA-Z0-9]*)+$"
+                      },
+                      "version": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "family",
+                      "version"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "size": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 62914560
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "url": {
+                  "type": "string",
+                  "maxLength": 1024
+                },
+                "withdrawn": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "version",
+                "families",
+                "size",
+                "sha256",
+                "url",
+                "withdrawn"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "publisher",
+          "versions"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "format",
+    "serial",
+    "publishedAt",
+    "expiresAt",
+    "plugins"
+  ],
+  "additionalProperties": false
+}
