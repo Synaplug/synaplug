@@ -2,15 +2,19 @@
 # email address of its author or committer (the Developer Certificate of
 # Origin, see CONTRIBUTING.md).
 #
-# Runs on pull_request_target: the workflow, the script and .node-version come
-# from the base branch, so a pull request cannot change the check that applies
-# to it. It only reads the commits of the pull request with git and never runs
-# their code.
+# Runs on pull_request, with a read-only token and no secret. The check itself
+# is the script of the base branch, so a pull request cannot change the script
+# that judges it. It can change this workflow file: review any change to it.
+# GitHub blocks pull_request_target on public repositories by default, so that
+# event is not used.
+#
+# Pull requests opened by Dependabot are not checked: GitHub creates and signs
+# their commits, and a bot cannot certify the DCO.
 
 name: DCO
 
 on:
-  pull_request_target:
+  pull_request:
 
 permissions:
   contents: read
@@ -22,12 +26,12 @@ concurrency:
 jobs:
   sign-off:
     name: Signed-off-by
+    # A job skipped by this condition reports success to the required check.
+    if: github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      # The base branch, with its whole history. Nothing of the pull request is
-      # checked out.
-      - name: Check out the base branch
+      - name: Check out the pull request with its history
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -39,13 +43,12 @@ jobs:
           node-version-file: .node-version
           package-manager-cache: false
 
-      # Only the Git objects of the pull request are fetched, then read by the
-      # script of the base branch.
+      # The script is read from the base commit and run from outside the
+      # checkout: no code of the pull request is executed.
       - name: Check the commits of the pull request
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
-          git fetch --no-tags origin "+refs/pull/${PR_NUMBER}/head:refs/remotes/pr/head"
-          node --disable-warning=ExperimentalWarning scripts/check-dco.ts "${BASE_SHA}" "${HEAD_SHA}"
+          git show "${BASE_SHA}:scripts/check-dco.ts" > "${RUNNER_TEMP}/check-dco.mts"
+          node --disable-warning=ExperimentalWarning "${RUNNER_TEMP}/check-dco.mts" "${BASE_SHA}" "${HEAD_SHA}"
