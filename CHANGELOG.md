@@ -6,7 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 packages follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The versioning rule
 of the protocol is described in [GOVERNANCE.md](GOVERNANCE.md#compatibility-rule).
 
-## [1.1.0] - Unreleased
+## [Unreleased]
+
+## [1.1.0] - 2026-12-08
 
 First public release of the Synaplug protocol, as the `@synaplug/protocol` package. It
 implements protocol API version 1.1.0, which is compatible with protocol 1.0.
@@ -44,4 +46,5 @@ implements protocol API version 1.1.0, which is compatible with protocol 1.0.
 - Frozen copies of the protocol 1.0 and 1.1 message shapes, a freeze test, and a compatibility
   test that runs the 1.0 schemas against messages of methods that 1.0 already had.
 
+[Unreleased]: https://github.com/synaplug/synaplug/compare/v1.1.0...HEAD
 [1.1.0]: https://github.com/synaplug/synaplug/releases/tag/v1.1.0
